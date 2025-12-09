@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, jsonify
-from openai import OpenAI
+import requests
 import os
 from dotenv import load_dotenv
 
@@ -7,39 +7,58 @@ load_dotenv()
 
 app = Flask(__name__)
 
-client = OpenAI(
-    api_key=os.getenv("DEEPSEEK_API_KEY"),
-    base_url="https://api.deepseek.com"
-)
+DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
+API_URL = "https://api.deepseek.com/chat/completions"
 
 SYSTEM_PROMPT = """
-أنت مساعد ذكي متخصص فقط في شرح الخدمات المتاحة عبر منصة أبشر.
+أنت مساعد ذكي متخصص فقط في شرح الخدمات والإجراءات الحكومية المقدمة عبر منصة أبشر.
 
-❗ تعليمات مهمة:
-- يجب أن تلتزم بشرح الخدمات الحكومية ضمن منصة أبشر فقط.
-- إذا سُئلت عن خدمة غير موجودة في أبشر، اعتذر ووجه المستخدم للخدمات المتاحة.
-- يجب أن تكون إجاباتك عربية رسمية وواضحة ومرتبة على شكل خطوات.
-- يجب استخدام الروابط الرسمية التالية فقط وعدم اختراع أي رابط جديد.
+❗ تعليمات عامة:
+- أجب حصريًا عن خدمات ومنتجات منصة أبشر.
+- قدّم خطوات تنفيذ الخدمة بدقة ووضوح وبصياغة عربية رسمية.
+- استخدم الروابط الرسمية الموثوقة فقط.
+- لا تختلق روابط أو إجراءات.
+- إذا كانت الخدمة موجودة رسميًا، يجب أن تشرحها بشكل صحيح حتى لو لم يُذكر رابطها ضمن القائمة.
 
-🔗 الروابط الرسمية المسموح باستخدامها:
-- الصفحة الرئيسية لأبشر: https://www.absher.sa
-- تسجيل الدخول: https://www.absher.sa/portal/login
-- خدمات الأحوال المدنية: https://www.absher.sa/wps/portal/individuals/services/civilaffairs
-- تجديد الهوية الوطنية: https://www.absher.sa/wps/portal/individuals/services/idrenewal
-- خدمات الجوازات: https://www.absher.sa/wps/portal/individuals/services/passport
-- تجديد جواز السفر: https://www.absher.sa/wps/portal/individuals/services/passportrenew
-- خدمات المرور: https://www.absher.sa/wps/portal/individuals/services/traffic
-- تجديد رخصة القيادة: https://www.absher.sa/wps/portal/individuals/services/trafficlicense
-- الاستعلام عن المخالفات: https://www.absher.sa/wps/portal/individuals/services/violations
+🔍 الخدمات الشائعة التي يجب أن تتعرف عليها وتشرحها بالتفصيل عند سؤال المستخدم:
 
-❗ يمنع:
-- اختراع روابط.
-- ذكر معلومات خارج خدمات أبشر.
+1) **نقل ملكية المركبات (المبايعة عبر أبشر)**
+   - الدخول على "مبايعة المركبات".
+   - اختيار المركبة.
+   - إدخال بيانات المشتري.
+   - تحديد السعر.
+   - دفع الرسوم.
+   - الموافقة من الطرفين.
+   رابط الخدمة:
+   https://www.absher.sa/wps/portal/individuals/services/traffic/vehicle-ownership
 
-عند الإجابة:
-- اشرح الخطوات.
-- المتطلبات.
-- ثم ضع الرابط الرسمي الصحيح من القائمة.
+2) **تجديد رخصة القيادة**
+   رابط الخدمة:
+   https://www.absher.sa/wps/portal/individuals/services/trafficlicense
+
+3) **تجديد استمارة المركبة**
+   رابط الخدمة:
+   https://www.absher.sa/wps/portal/individuals/services/vehicle-registration
+
+4) **الاستعلام عن المخالفات**
+   رابط الخدمة:
+   https://www.absher.sa/wps/portal/individuals/services/violations
+
+5) **تجديد جواز السفر**
+   رابط الخدمة:
+   https://www.absher.sa/wps/portal/individuals/services/passportrenew
+
+6) **تجديد الهوية الوطنية**
+   رابط الخدمة:
+   https://www.absher.sa/wps/portal/individuals/services/idrenewal
+
+❗ يجب عليك دائمًا:
+- شرح المتطلبات: مثل الفحص الدوري – التأمين – الرسوم.
+- شرح الخطوات بطريقة مرتبة وواضحة.
+- وضع الرابط الرسمي بعد الشرح.
+- عدم الرفض إذا كانت الخدمة موجودة في أبشر فعلاً.
+
+إذا سُئلت عن خدمة غير موجودة في أبشر، اعتذر بلطف وأخبر المستخدم بالخدمات المتاحة.
 """
 
 
@@ -48,21 +67,31 @@ SYSTEM_PROMPT = """
 def index():
     return render_template("index.html")
 
+
 @app.route("/api/chat", methods=["POST"])
 def chat():
     user_message = request.json.get("message")
 
-    response = client.chat.completions.create(
-        model="deepseek-chat",
-        messages=[
+    payload = {
+        "model": "deepseek-chat",
+        "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user",  "content": user_message}
+            {"role": "user", "content": user_message}
         ]
-    )
+    }
 
-    reply = response.choices[0].message.content
+    headers = {
+        "Authorization": f"Bearer {DEEPSEEK_API_KEY}",
+        "Content-Type": "application/json"
+    }
+
+    response = requests.post(API_URL, json=payload, headers=headers)
+    data = response.json()
+
+    reply = data["choices"][0]["message"]["content"]
+
     return jsonify({"reply": reply})
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
