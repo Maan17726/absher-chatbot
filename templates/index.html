@@ -79,16 +79,24 @@
                 </header>
 
                 <div id="chat-container" class="chat-container">
-                    <!-- الرسائل تضاف هنا من خلال JavaScript -->
+                    <!-- الرسائل تضاف تلقائيًا عبر script.js -->
                 </div>
 
+                <!-- ====== CHAT INPUT BAR مع زر الصوت ====== -->
                 <form id="chat-form" class="chat-input-bar">
+
+                    <!-- زر تسجيل الصوت -->
+                    <button type="button" id="voice-btn" class="voice-btn" title="تسجيل صوت">
+                        🎤
+                    </button>
+
                     <input
                         type="text"
                         id="user-input"
-                        placeholder="اكتب استفسارك هنا… مثال: كيف أجدد رخصة القيادة عبر أبشر؟"
+                        placeholder="اكتب استفسارك هنا… أو اضغط على 🎤 للتحدث"
                         autocomplete="off"
                     />
+
                     <button type="submit" id="send-btn">إرسال</button>
                 </form>
 
@@ -98,6 +106,4 @@
     </div>
 </div>
 
-<script src="{{ url_for('static', filename='script.js') }}"></script>
-</body>
-</html>
+<script src="{{ url_for('static', filena_
