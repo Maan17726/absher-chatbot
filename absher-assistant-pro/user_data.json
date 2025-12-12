@@ -1,0 +1,53 @@
+{
+  "user_profile": {
+    "name": "Maan Test User",
+    "age": 22,
+    "wallet": {
+      "balance": 500
+    },
+    "passport": {
+      "status": "expired",
+      "expiry_gregorian": "2024-08-10"
+    },
+    "violations": [
+      {
+        "id": "V-1001",
+        "type": "سرعة",
+        "status": "paid",
+        "amount": 150
+      },
+      {
+        "id": "V-1002",
+        "type": "وقوف خاطئ",
+        "status": "unpaid",
+        "amount": 100
+      }
+    ]
+  },
+  "vehicles": [
+    {
+      "plate": "ABC-1234",
+      "type": "Sedan",
+      "insurance": {
+        "status": "expired",
+        "expiry_gregorian": "2024-06-01"
+      },
+      "registration": {
+        "status": "valid",
+        "expiry_gregorian": "2025-03-15"
+      }
+    },
+    {
+      "plate": "XYZ-9876",
+      "type": "SUV",
+      "insurance": {
+        "status": "valid",
+        "expiry_gregorian": "2025-11-20"
+      },
+      "registration": {
+        "status": "valid",
+        "expiry_gregorian": "2025-09-01"
+      }
+    }
+  ]
+}

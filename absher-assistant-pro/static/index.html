@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Abyan – Absher Copilot</title>
+
+  <!-- Arabic font -->
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+  <!-- Background effects -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div class="brand-text">
+        <div class="brand-title">Abyan</div>
+        <div class="brand-subtitle">Absher Intelligent Copilot</div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="chip" id="systemStatusChip">
+        <span class="dot"></span>
+        <span class="chip-text">System Online</span>
+      </div>
+
+      <div class="wallet-card">
+        <div class="wallet-label">Absher Wallet</div>
+        <div class="wallet-value" id="walletBalance">— SAR</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <main class="container">
+    <!-- Left: Snapshot + Alerts -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">ملخص الحالة</h2>
+        <p class="panel-desc">أبرز التنبيهات والقيود بناءً على بياناتك الحالية</p>
+      </div>
+
+      <div class="user-hero card">
+        <div class="user-hero__left">
+          <div class="avatar" id="avatarLetter">م</div>
+          <div>
+            <div class="hello" id="userName">أهلًا 👋</div>
+            <div class="muted" id="userMeta">—</div>
+          </div>
+        </div>
+
+        <div class="user-hero__right">
+          <div class="stat">
+            <div class="stat-label">مخالفات غير مسددة</div>
+            <div class="stat-value" id="unpaidCount">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">مركبات</div>
+            <div class="stat-value" id="vehiclesCount">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="alerts" id="alerts"></div>
+
+      <div class="card hint">
+        <div class="hint-title">نصيحة سريعة</div>
+        <div class="hint-text">
+          اسأل Abyan عن أي خدمة: تجديد، إصدار، سداد، سفر… وسيعطيك قرارًا مخصصًا لك مع تنفيذ فوري عند الإمكان.
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Copilot -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Abyan Copilot</h2>
+        <p class="panel-desc">يحلل سؤالك + يطبّق الشروط + يتحقق من حالتك + يقترح تنفيذ</p>
+      </div>
+
+      <div class="card copilot">
+        <div class="input-wrap">
+          <label class="label">سؤالك</label>
+          <textarea id="questionInput" class="textarea" rows="3"
+            placeholder="مثال: هل أقدر أسافر للخليج بالسيارة؟ أو: أبغى أجدد الجواز"></textarea>
+          <div class="input-actions">
+            <button class="btn btn-primary" id="askBtn">تحليل الحالة</button>
+            <button class="btn btn-ghost" id="clearBtn" type="button">مسح</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Decision -->
+        <div class="decision hidden" id="decisionBox">
+          <div class="decision-head">
+            <div class="badge" id="decisionBadge">—</div>
+            <div>
+              <div class="decision-title" id="decisionTitle">—</div>
+              <div class="decision-summary" id="decisionSummary">—</div>
+            </div>
+          </div>
+
+          <div class="decision-body">
+            <div class="block">
+              <div class="block-title">الأسباب</div>
+              <ul class="list" id="decisionReasons"></ul>
+            </div>
+
+            <div class="block">
+              <div class="block-title">الإجراءات المقترحة</div>
+              <div class="actions" id="actionsBox"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Execution -->
+        <div class="exec hidden" id="execBox">
+          <div class="exec-title">نتيجة التنفيذ</div>
+          <div class="exec-text" id="execText">—</div>
+          <div class="exec-ref" id="execRef">—</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>© Abyan – Hackathon Build</div>
+    <div class="muted">Decision Engine + Executor Layer + RAG Knowledge</div>
+  </footer>
+
+  <!-- JS (مرة وحدة فقط) -->
+  <script src="/static/app.js"></script>
+</body>
+</html>
